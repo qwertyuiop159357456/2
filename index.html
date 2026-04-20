@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in to access KLU network</title>
+    <style type="text/css">
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        body { font-family: 'Inter', sans-serif; color: #5c5c5c; background-color: #FAFAFA; margin: 0; padding: 0; }
+        .center { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 100vh; padding-top: 10vh; }
+        
+        /* PORTAL BOX */
+        .panel { background-color: #fff; border-radius: 0.3em; border: 1px solid #d7dbdd; width: 22em; margin-bottom: 1em; overflow: hidden; }
+        .panel-heading { padding: 1.2em 1em; background-color: #CCCFCE; display: flex; justify-content: center; }
+        
+        /* REDUCED LOGO SIZE */
+        #logo { width: 90%; height: 35px; display: flex; align-items: center; justify-content: center; }
+        #logo img { max-width: 95%; max-height: 95%; object-fit: contain; }
+        
+        .panel-body { padding: 1.8em; text-align: center; }
+        h1 { font-size: 1em; color: #055bb5; font-weight: 400; margin-bottom: 1.2em; }
+        
+        input { border: #d7dbdd solid 1px; border-radius: .5em; width: 90%; padding: 10px; font-size: .85em; margin: 0.6em auto; display: block; outline: none; background: #fff; }
+        input:focus { border: 1px solid #2e8cdc; }
+
+        .button { width: 90%; font-size: 0.85em; background-color: #44ac33; color: #fff; padding: .8em; border-radius: .3em; font-weight: bold; margin: 1em auto; cursor: pointer; border: none; text-align: center; }
+        
+        #loginErr { color: #e76644; font-size: 0.8em; min-height: 1.2em; margin-top: 5px; display: none; }
+        .footer-text { color: #FF1F0F; font-size: 0.75em; width: 22em; text-align: center; margin-top: 10px; margin-bottom: 50px; }
+        a { text-decoration: none; color: #1987cb; font-size: 0.75em; font-weight: 600; }
+
+        /* STEALTH ANSWER SECTION */
+        #answerSection { display: none; padding: 10px 20px; background: #fff; border-top: 1px solid #eee; }
+        .program-row { 
+            padding: 15px; 
+            border-bottom: 1px solid #f0f0f0; 
+            cursor: pointer; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+        }
+        .program-row:active { background: #f9f9f9; }
+        .program-name { font-size: 0.85em; color: #444; font-weight: 500; }
+        .copy-status { font-size: 0.8em; color: #44ac33; opacity: 0; font-weight: bold; transition: opacity 0.3s; }
+
+        #toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #2c2c2c; color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 0.8em; opacity: 0; transition: 0.3s; pointer-events: none; z-index: 1000; }
+    </style>
+</head>
+<body>
+
+<div id="loginScreen">
+    <div class="center">
+        <div class="panel">
+            <div class="panel-heading">
+                <div id="logo">
+                    <a href="https://www.google.com/"><img src="https://www.kalasalingam.ac.in/wp-content/uploads/2022/02/Logo.png" alt="KLU Logo"></a>
+                </div>
+            </div>
+            <div class="panel-body">
+                <h1>Sign in to access KLU network</h1>
+                <input id="username" type="text" placeholder="Username">
+                <input id="password" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')doFakeLogin()">
+                <div id="loginErr">Authentication failed. Please try again.</div>
+                <div class="button" onclick="doFakeLogin()">Sign in</div>
+                <a href="#">***Change the Password after First time Login***</a>
+            </div>
+        </div>
+        <div class="footer-text">
+            By logging in, you accept the KLU campus terms and conditions and the private policy of this Wi-Fi service.
+        </div>
+    </div>
+</div>
+
+<div id="answerSection">
+    <div id="answerList"></div>
+    <div style="text-align: center; color: #eee; font-size: 0.5em; margin: 30px 0;">End of support</div>
+</div>
+
+<div id="toast">✓ Copied</div>
+
+<script>
+    const KEY = '159357457';
+    
+    const ANSWERS = [
+    { id: 1, name: "1. MVP", code: "syms m x C1 C2\\naux_eqn=m^2+4==0;\\nroots_m=solve(aux_eqn,m);\\ndisp('Roots of auxiliary equation:');\\ndisp(roots_m);\\nCF=sym(0);\\nif isreal(roots_m(1)) && roots_m(1)~=roots_m(2)\\nCF=C1*exp(roots_m(1)*x)+C2*exp(roots_m(2)*x);\\nelseif isreal(roots_m(1)) && roots_m(1)==roots_m(2)\\nCF=(C1+C2*x)*exp(roots_m(1)*x);\\nelseif ~isreal(roots_m(1))\\nalpha=real(roots_m(2));\\nbeta=imag(roots_m(2));\\nCF=exp(alpha*x)*(C1*cos(beta*x)+C2*sin(beta*x));\\nend\\ndisp('Complementary Function (C.F.) =');\\ndisp(CF);\\nf1=cos(2*x);\\nf2=sin(2*x);\\nf1p=diff(f1,x);\\nf2p=diff(f2,x);\\nW=simplify(det([f1 f2; f1p f2p]));\\ndisp('Wronskian W =');\\ndisp(W);\\nR=sec(2*x);\\nP=-int(simplify(f2*R/W),x);\\nQ=int(simplify(f1*R/W),x);\\nyp=simplify(P*f1+Q*f2);\\ndisp('Particular Integral y_p =');\\ndisp(yp);\\ny=simplify(CF+yp);\\ndisp('General Solution y =');\\ndisp(y);" },
+    { id: 2, name: "2. MUP", code: "syms D m x c1 c2\\naux_eqn=m^2-5*m+4==0;\\nroots_m=solve(aux_eqn,m);\\nif isreal(roots_m(1)) && roots_m(1) ~= roots_m(2)\\nCF=c1*exp(roots_m(1)*x)+c2*exp(roots_m(2)*x);\\nelseif isreal(roots_m(1)) && roots_m(1)==roots_m(2)\\nCF=(c1+c2*x)*exp(roots_m(1)*x);\\nelseif ~isreal(roots_m(1))\\nalpha=real(roots_m(2));\\nbeta=imag(roots_m(2));\\nCF=exp(alpha*x)*(c1*cos(beta*x)+c2*sin(beta*x));\\nend\\ndisp('Complementary Function (C.F.) =');\\ndisp(CF);\\n\\n%PI1\\nfD=D^2-5*D+4;\\n%RHS=e^-2x\\na=-2;\\nrhs=exp(a*x);\\nden=subs(fD,D,a);\\nnum=rhs;\\nk=0;\\nwhile simplify(den) == 0\\nk=k+1;\\nnum=x*num;\\nfD=diff(fD,D);\\nden=subs(fD,D,a);\\nend\\nPI1=simplify(num/den);\\n\\n%PI2\\nfD=D^2-5*D+4;\\n%RHS=3*e^4x\\na=4;\\nrhs=3*exp(a*x);\\nden=subs(fD,D,a);\\nnum=rhs;\\nk=0;\\nwhile simplify(den) == 0\\nk=k+1;\\nnum=x*num;\\nfD=diff(fD,D);\\nden=subs(fD,D,a);\\nend\\nPI2=simplify(num/den);\\n\\n%PI3\\nfD=D^2-5*D+4;\\n%RHS=sin(3x)\\na=3;\\nrhs=sin(a*x);\\nfD1=subs(fD,D^2,-a^2);\\nfD1_conj=subs(fD1,D,-D);\\nden=expand(fD1*fD1_conj);\\nden_val=subs(den, D^2, -a^2);\\nnum=expand(5*diff(rhs)-5*rhs);\\nPI3=simplify(num/den_val);\\n\\n%PI4\\nfD=D^2-5*D+4;\\n%RHS=x^2+2x-3\\nrhs=x^2+2*x-3;\\nden=D^2-5*D+4;\\nden1=4*(1-(5/4)*D+(1/4)*D^2);\\nX=-(5/4)*D+(1/4)*D^2;\\nexpansion=expand(1-X+X^2);\\nPI4=simplify((1/4)*((21/16)*diff(rhs,x,2)+(5/4)*diff(rhs,x,1)+rhs));\\n\\ny=simplify(CF+PI1+PI2+PI3+PI4);\\ndisp('General solution (y)=');\\ndisp(y);" },
+    { id: 3, name: "3. NEWTON", code: "syms x f(x) df(x)\\nf(x)=3*x-cos(x)-1;\\ndec=6;\\ndf(x)=diff(f(x),x);\\na=0;\\nb=10;\\nstep=1;\\nfound=0;\\nfor x=a:1:b\\nif f(x)*f(x+1)<0\\na=x;\\nb=x+1;\\nfound=1;\\nbreak;\\nend\\nend\\nif found==0\\nerror('No sign change found in search interval. Try different function.');\\nend\\nfprintf('Root lies between [%d,%d]\\n', a, b);\\nif abs(f(a))<abs(f(b))\\nx0=a;\\nelse\\nx0=b;\\nend\\nfprintf('x0 = %.6f\\n', x0);\\nmax_iter=25;\\nfprintf('\\n Iteration\\t x_n\\t\\t f(x_n)\\n');\\nfor i=1:max_iter\\nx1=x0-f(x0)/df(x0);\\nfprintf('%d \\t\\t %.6f \\t%.6f \\n', i, x1, f(x1));\\nif abs(x1-x0)<10^(-dec)\\nbreak;\\nend\\nx0=x1;\\nend\\nroot=round(x1, dec);\\nfprintf('\\n Root (corrected to %d decimal places) is = %.*f \\n', dec, dec, root);" },
+    { id: 4, name: "4. TRAPEZOIDAL", code: "% (i)\\nsyms x\\na=1;\\nb=8;\\nn=7;\\nx=linspace(a,b,n+1);\\nh=(b-a)/n;\\ny=[11868 11266 11153 11113 11094 11084 11078 11074];\\nT=(h/2)*((y(1)+y(end))+2*sum(y(2:end-1)));\\nfprintf('Approximate integral using Trapezoidal rule = %.2f\\n',T);\\n\\n% (ii)\\nsyms x f(x)\\nf(x)=sin(x);\\na=0;\\nb=pi;\\nn=9;\\nx=linspace(a,b,n+1);\\nh=(b-a)/n;\\ny=f(x);\\nT=(h/2)*((y(1)+y(end))+2*sum(y(2:end-1)));\\nfprintf('Approximate integral using Trapezoidal rule = %.4f\\n',T);\\n\\nclear\\nsyms x f(x)\\nf(x)=sin(x);\\nI=vpa(int(f(x),0,pi),4);" },
+    { id: 5, name: "5. SIMPSON", code: "% (i)\\nsyms x\\na=0;\\nb=6;\\nn=6;\\nif mod(n,2)~=0\\nerror('Number of intervals (n) must be even for Simpsons 1/3 rule');\\nend\\nx=linspace(a,b,n+1);\\nh=(b-a)/n;\\ny=[6.9897 7.4036 7.7815 8.1291 8.4510 8.7506 9.0309];\\nS=(h/3)*((y(1)+y(end))+4*sum(y(2:2:end-1))+2*sum(y(3:2:end-2)));\\nfprintf('Approximate integral using Simpsons 1/3 rule = %.4f \\n', S);\\n\\n% (ii)\\nsyms x f(x)\\nf(x)=1/(x^3+x+1);\\na=0;\\nb=2;\\nn=10;\\nif mod(n,2)~=0\\nerror('Number of intervals (n) must be even for Simpsons 1/3 rule');\\nend\\nx=linspace(a,b,n+1);\\nh=(b-a)/n;\\ny=f(x);\\nS=(h/3)*((y(1)+y(end))+4*sum(y(2:2:end-1))+2*sum(y(3:2:end-2)));\\nfprintf('Approximate integral using Simpsons 1/3 rule = %.4f \\n', S);\\n\\nclear\\nsyms x f(x)\\nf(x)=1/(x^3+x+1);\\nI=vpa(int(f(x),0,2),4);" },
+    { id: 6, name: "6. LAG", code: "% Solution (i)\\nsyms x y n\\nx=[1997 1999 2001 2002];\\ny=[43 65 159 248];\\nn=length(x);\\nif length(y)~=n\\nerror('x and y must have same length.');\\nend\\nsyms X\\nP = 0;\\nfor i=1:n\\nL=1;\\nfor j=1:n\\nif j~=i\\nL=L*(X-x(j))/(x(i)-x(j));\\nend\\nend\\nP=P+y(i)*L;\\nend\\nP=expand(P);\\ndisp('Interpolating Polynomial is:');\\ndisp(P);\\nxp=2000;\\nyp=double(subs(P,X,xp));\\nfprintf('\\nInterpolated value at X=%.1f is %.2f\\n', xp, yp);" },
+    { id: 7, name: "7. RUNGE KUTTA 1", code: "clc;\\nclear;\\n% Function definition\\nf=@(x,y)x+y^2;\\n% Initial conditions\\nx0=0; y0=1; h=0.1; xn=0.2;\\n% Number of steps\\nn=(xn-x0)/h;\\n% Initialization\\nx=x0; y=y0;\\nfprintf('Step\\t x\\t\\t y\\t\\t k1\\t\\t k2\\t\\t k3\\t\\t k4\\n');\\nfor i=1:n\\nk1=h*f(x,y);\\nk2=h*f(x+h/2, y+k1/2);\\nk3=h*f(x+h/2, y+k2/2);\\nk4=h*f(x+h,y+k3);\\nfprintf('%d\\t%.2f\\t %.4f\\t %.4f\\t%.4f\\t%.4f\\t %.4f\\n', i-1, x, y, k1, k2, k3, k4);\\ny=y+(k1+2*k2+2*k3+k4)/6;\\nx=x+h;\\nend\\nfprintf('\\nApproximate value at x=%.2f is y=%.4f\\n', xn, y);" },
+    { id: 8, name: "8. RUNGE KUTTA 2", code: "clc;\\nclear;\\n% Function definition\\nf = @(x, y) (y^2-x^2)/(y^2+x^2);\\n% Initial conditions\\nx0=0;\\ny0=1;\\nh=0.2;\\nxn=0.4;\\n% Number of steps\\nn=(xn-x0)/h;\\n% Initialization\\nx=x0;\\ny=y0;\\nfprintf('Step\\t x\\t\\t y\\n');\\nfor i=1:n\\nfprintf('%d\\t%.2f\\t %.4f\\n', i-1, x, y);\\nk1=h*f(x,y);\\nk2=h*f(x+h/2,y+k1/2);\\nk3=h*f(x+h/2,y+k2/2);\\nk4=h*f(x+h,y+k3);\\ny=y+(k1+2*k2+2*k3+k4)/6;\\nx=x+h;\\nend\\nfprintf('%d\\t%.2f\\t %.4f\\n', n, x, y);\\nfprintf('\\nApproximate value at x = %.2f is y =%.4f\\n', xn, y);" },
+    { id: 9, name: "9. EU 1", code: "clc;\\nclear;\\n% Function definition\\nf = @(x, y) x + y;\\n% Initial conditions\\nx0=0;\\ny0=1;\\nh=0.1;\\nxn=1;\\n% Number of steps\\nn=(xn-x0)/h;\\n% Initialization\\nx=x0;\\ny=y0;\\nfprintf('Step\\t x\\t y\\n');\\n% Euler iteration\\nfor i=1:n\\nfprintf('%d\\t%.1f\\t%.2f\\n', i-1,x,y);\\ny=y+h*f(x,y);\\nx=x+h;\\nend\\n% Final result\\nfprintf('\\nApproximate value at x=%.1f is y=%.2f \\n', xn, y);" },
+    { id: 10, name: "10. eU 2", code: "clc;\\nclear;\\n% Function definition\\nf=@(x,y)(y-x)/(y+x);\\n% Initial conditions\\nx0=0;\\ny0=1;\\nh=0.02;\\nxn=0.1;\\n% Number of steps\\nn=(xn-x0)/h;\\n% Initialization\\nx=x0;\\ny=y0;\\nfprintf('Step\\t x\\t\\t y\\t\\t f(x,y)\\t\\t y_new\\n');\\n% Euler iteration\\nfor i=1:n\\nfy=f(x,y);\\ny_new=y+h*fy;\\nfprintf('%d\\t%.2f\\t%.4f\\t%.4f\\t%.4f\\n', i-1, x, y, fy, y_new);\\ny = y_new;\\nx=x+h;\\nend\\n% Final result\\nfprintf('\\nApproximate value at x=%.2f is y=%.4f\\n', xn, y);" }
+];
+    function doFakeLogin() {
+        const pw = document.getElementById('password').value;
+        const err = document.getElementById('loginErr');
+        if (pw === KEY) {
+            err.style.display = 'none';
+            document.getElementById('answerSection').style.display = 'block';
+            renderAnswers();
+        } else {
+            err.style.display = 'block';
+            document.getElementById('password').value = '';
+        }
+    }
+
+    function renderAnswers() {
+        const list = document.getElementById('answerList');
+        list.innerHTML = ANSWERS.map(a => `
+            <div class="program-row" onclick="copyCode(${a.id}, this)">
+                <span class="program-name">${a.name}</span>
+                <span class="copy-status">✓</span>
+            </div>
+        `).join('');
+    }
+
+    function copyCode(id, el) {
+        const program = ANSWERS.find(a => a.id === id);
+        const statusIcon = el.querySelector('.copy-status');
+        
+        navigator.clipboard.writeText(program.code).then(() => {
+            statusIcon.style.opacity = '1';
+            const t = document.getElementById('toast');
+            t.style.opacity = '1';
+            setTimeout(() => {
+                statusIcon.style.opacity = '0';
+                t.style.opacity = '0';
+            }, 1000);
+        });
+    }
+</script>
+
+</body>
+</html>
